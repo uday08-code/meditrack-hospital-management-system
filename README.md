@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Hospital Management System
 
 A Flask-based hospital management system built to a 15-task specification (Parts 1–6): understanding & roles, project setup, database, authentication, admin (dashboard, departments, hospital & staff), staff features, and patient features.
@@ -163,3 +164,6 @@ Status display uses `format_appointment_status` (e.g. noshow → "No Show"). Pat
 - **Upcoming appointments** (`/patient/appointments?upcoming=1`): View future scheduled appointments.
 - **Filter by status** (`/patient/appointments?status=scheduled` etc.): Filter by Scheduled, Completed, No Show, Cancelled.
 - **Book new appointment** (`/patient/appointments/add`): Select department or doctor, choose date & time, notes. Accessible from dashboard, quick links, and appointments page.
+=======
+# meditrack-hospital-management-system
+>>>>>>> 160100b09bf61ba88515fc91bc15ed5ff6bfcee4
