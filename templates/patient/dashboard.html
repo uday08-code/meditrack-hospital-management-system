@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard - Hospital Management{% endblock %}
+{% block content %}
+<h1>Patient Dashboard</h1>
+<p class="muted">Welcome{% if patient %} {{ patient.name }}{% endif %}.</p>
+
+{% if not patient %}
+<p class="text-muted">Your account is not linked to a patient profile.</p>
+{% else %}
+
+<div class="appointment-block">
+    <h2>Upcoming Appointments</h2>
+    {% if upcoming_appointments %}
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Doctor/Staff</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in upcoming_appointments %}
+                <tr>
+                    <td>{{ a.appointment_date.strftime('%Y-%m-%d %H:%M') if a.appointment_date else '—' }}</td>
+                    <td>{{ a.staff.name if a.staff else '—' }}</td>
+                    <td>{{ a.staff.department.name if (a.staff and a.staff.department) else '—' }}</td>
+                    <td><span class="badge badge-status">{{ a.status|format_status }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p><a href="{{ url_for('patient.appointments', upcoming=1) }}" class="btn btn-primary">View All Upcoming</a>
+       <a href="{{ url_for('patient.appointments') }}" class="btn btn-secondary">All Appointments</a>
+       <a href="{{ url_for('patient.appointment_add') }}" class="btn btn-secondary">Book New</a></p>
+    {% else %}
+    <p class="muted">No upcoming appointments. <a href="{{ url_for('patient.appointment_add') }}">Book one</a>.</p>
+    <p><a href="{{ url_for('patient.appointments') }}" class="btn btn-secondary">View All Appointments</a></p>
+    {% endif %}
+</div>
+
+<div class="dashboard-cards">
+    <a href="{{ url_for('patient.profile') }}" class="card card-link">
+        <span class="card-value">{{ patient.name }}</span>
+        <span class="card-label">Profile</span>
+    </a>
+    <a href="{{ url_for('patient.hospital') }}" class="card card-link">
+        <span class="card-value">{{ hospital.name if hospital else '—' }}</span>
+        <span class="card-label">Hospital</span>
+    </a>
+    <a href="{{ url_for('patient.staff') }}" class="card card-link">
+        <span class="card-value">{{ staff_list|length }}</span>
+        <span class="card-label">Assigned Doctor/Staff</span>
+    </a>
+    <a href="{{ url_for('patient.records') }}" class="card card-link">
+        <span class="card-value">{{ records_count }}</span>
+        <span class="card-label">Health Records</span>
+    </a>
+</div>
+
+<ul class="admin-quick-links">
+    <li><a href="{{ url_for('patient.profile') }}">View profile details</a></li>
+    <li><a href="{{ url_for('patient.hospital') }}">View hospital information</a></li>
+    <li><a href="{{ url_for('patient.staff') }}">View assigned doctor/staff</a></li>
+    <li><a href="{{ url_for('patient.records') }}">View my health records</a></li>
+    <li><a href="{{ url_for('patient.appointments') }}">View appointments</a></li>
+    <li><a href="{{ url_for('patient.appointments', upcoming=1) }}">View upcoming appointments</a></li>
+    <li><a href="{{ url_for('patient.appointment_add') }}">Book new appointment</a></li>
+</ul>
+
+{% endif %}
+{% endblock %}

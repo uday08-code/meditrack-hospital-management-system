@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Login - Hospital Management{% endblock %}
+{% block content %}
+<div class="auth-form-wrapper">
+    <h1>Login</h1>
+    <form method="post" action="{{ url_for('auth.login') }}" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required autofocus
+                   value="{{ request.form.email or '' }}" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Log in</button>
+    </form>
+    <p class="auth-link">Don't have an account? <a href="{{ url_for('auth.register') }}">Register</a></p>
+</div>
+{% endblock %}

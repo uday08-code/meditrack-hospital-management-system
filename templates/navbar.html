@@ -1,0 +1,33 @@
+<nav class="navbar">
+    <div class="nav-brand">
+        <a href="{{ url_for('index') }}">Hospital Management</a>
+    </div>
+    <ul class="nav-menu">
+        {% if current_user.is_authenticated %}
+            {% if current_user.is_admin() %}
+                <li><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('admin.users') }}">Users</a></li>
+                <li><a href="{{ url_for('admin.departments_list') }}">Departments</a></li>
+                <li><a href="{{ url_for('admin.staff_list') }}">Staff</a></li>
+                <li><a href="{{ url_for('admin.hospitals_list') }}">Hospital</a></li>
+                <li><a href="{{ url_for('admin.patients') }}">Patients</a></li>
+            {% elif current_user.is_staff() %}
+                <li><a href="{{ url_for('staff.dashboard') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('staff.hospital') }}">Hospital</a></li>
+                <li><a href="{{ url_for('staff.patients') }}">Patients</a></li>
+                <li><a href="{{ url_for('staff.appointments') }}">Appointments</a></li>
+                <li><a href="{{ url_for('staff.records') }}">Records</a></li>
+            {% else %}
+                <li><a href="{{ url_for('patient.dashboard') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('patient.profile') }}">Profile</a></li>
+                <li><a href="{{ url_for('patient.appointments') }}">Appointments</a></li>
+                <li><a href="{{ url_for('patient.records') }}">My Records</a></li>
+            {% endif %}
+            <li><span class="nav-user">{{ current_user.email }}</span></li>
+            <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+        {% else %}
+            <li><a href="{{ url_for('auth.login') }}">Login</a></li>
+            <li><a href="{{ url_for('auth.register') }}">Register</a></li>
+        {% endif %}
+    </ul>
+</nav>

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ department.name }} - Admin - Hospital Management{% endblock %}
+{% block content %}
+<h1>{{ department.name }}</h1>
+<p class="muted">Department details</p>
+
+<dl class="detail-list">
+    <dt>ID</dt>
+    <dd>{{ department.id }}</dd>
+    <dt>Name</dt>
+    <dd>{{ department.name }}</dd>
+    <dt>Description</dt>
+    <dd>{{ department.description or '—' }}</dd>
+    <dt>Active</dt>
+    <dd>{{ 'Yes' if department.is_active else 'No' }}</dd>
+    <dt>Created</dt>
+    <dd>{{ department.created_at.strftime('%Y-%m-%d %H:%M') if department.created_at else '—' }}</dd>
+</dl>
+
+<h2>Staff in this department</h2>
+{% if staff_in_dept %}
+<ul>
+    {% for s in staff_in_dept %}
+    <li>{{ s.name }} — {{ s.designation or '—' }}</li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">No staff assigned to this department.</p>
+{% endif %}
+
+<p>
+    <a href="{{ url_for('admin.department_edit', id=department.id) }}" class="btn btn-primary">Edit Department</a>
+    <a href="{{ url_for('admin.departments_list') }}" class="btn btn-secondary">Back to Departments</a>
+</p>
+{% endblock %}

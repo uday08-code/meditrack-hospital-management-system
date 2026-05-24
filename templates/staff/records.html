@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Health Records - Staff - Hospital Management{% endblock %}
+{% block content %}
+<h1>Health Records</h1>
+<p class="muted">Previous health records for your patients. Create new records for assigned patients.</p>
+
+<p><a href="{{ url_for('staff.record_add') }}" class="btn btn-primary">Create Health Record</a></p>
+
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Visit Date</th>
+                <th>Patient</th>
+                <th>Diagnosis</th>
+                <th>Prescription</th>
+                <th>Notes</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in records_list %}
+            <tr>
+                <td>{{ r.id }}</td>
+                <td>{{ r.visit_date.strftime('%Y-%m-%d') if r.visit_date else '—' }}</td>
+                <td><a href="{{ url_for('staff.record_view', id=r.id) }}">{{ r.patient.name if r.patient else '—' }}</a></td>
+                <td>{{ (r.diagnosis[:50] + '...') if r.diagnosis and r.diagnosis|length > 50 else (r.diagnosis or '—') }}</td>
+                <td>{{ (r.prescription[:50] + '...') if r.prescription and r.prescription|length > 50 else (r.prescription or '—') }}</td>
+                <td>{{ (r.notes[:30] + '...') if r.notes and r.notes|length > 30 else (r.notes or '—') }}</td>
+                <td>
+                    <a href="{{ url_for('staff.record_view', id=r.id) }}">View</a> |
+                    <a href="{{ url_for('staff.record_edit', id=r.id) }}">Edit</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-muted">No health records found. Create one for your assigned patients.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p><a href="{{ url_for('staff.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a></p>
+{% endblock %}

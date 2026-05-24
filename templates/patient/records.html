@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My Health Records - Hospital Management{% endblock %}
+{% block content %}
+<h1>My Health Records</h1>
+<p class="muted">Your previous health records.</p>
+
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Visit Date</th>
+                <th>Doctor/Staff</th>
+                <th>Diagnosis</th>
+                <th>Prescription</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in records_list %}
+            <tr>
+                <td>{{ r.visit_date.strftime('%Y-%m-%d') if r.visit_date else '—' }}</td>
+                <td>{{ r.staff.name if r.staff else '—' }}</td>
+                <td>{{ (r.diagnosis[:50] + '...') if r.diagnosis and r.diagnosis|length > 50 else (r.diagnosis or '—') }}</td>
+                <td>{{ (r.prescription[:50] + '...') if r.prescription and r.prescription|length > 50 else (r.prescription or '—') }}</td>
+                <td><a href="{{ url_for('patient.record_view', id=r.id) }}">View</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-muted">No health records found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

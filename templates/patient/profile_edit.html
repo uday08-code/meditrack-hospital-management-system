@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Update Profile - Hospital Management{% endblock %}
+{% block content %}
+<h1>Update Profile</h1>
+<p class="muted">Update your profile. Email cannot be changed.</p>
+
+<form method="post" action="{{ url_for('patient.profile_edit') }}" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+    <div class="form-group">
+        <label for="email">Email (view only)</label>
+        <input type="email" id="email" readonly value="{{ patient.user.email if patient.user else '—' }}">
+    </div>
+    <div class="form-group">
+        <label for="name">Name *</label>
+        <input type="text" id="name" name="name" required maxlength="120"
+               value="{{ request.form.get('name', patient.name if patient else '') if request.method == 'POST' else (patient.name if patient else '') }}"
+               placeholder="Full name">
+    </div>
+    <div class="form-group">
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone" maxlength="20"
+               value="{{ request.form.get('phone', patient.phone if patient else '') if request.method == 'POST' else (patient.phone if patient else '') }}"
+               placeholder="Contact phone">
+    </div>
+    <div class="form-group">
+        <label for="date_of_birth">Date of Birth</label>
+        <input type="date" id="date_of_birth" name="date_of_birth"
+               value="{{ request.form.get('date_of_birth', patient.date_of_birth.strftime('%Y-%m-%d') if patient and patient.date_of_birth else '') if request.method == 'POST' else (patient.date_of_birth.strftime('%Y-%m-%d') if patient and patient.date_of_birth else '') }}">
+    </div>
+    <div class="form-group">
+        <label for="address">Address</label>
+        <textarea id="address" name="address" rows="3" maxlength="500"
+                  placeholder="Address">{{ request.form.get('address', patient.address if patient else '') if request.method == 'POST' else (patient.address if patient else '') }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Update Profile</button>
+    <a href="{{ url_for('patient.profile') }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

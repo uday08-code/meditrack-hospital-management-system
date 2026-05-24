@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Appointments - Staff - Hospital Management{% endblock %}
+{% block content %}
+<h1>Appointments</h1>
+<p class="muted">Your appointments with patients.</p>
+
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Date & Time</th>
+                <th>Patient</th>
+                <th>Hospital</th>
+                <th>Status</th>
+                <th>Change Status</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in appointments_list %}
+            <tr>
+                <td>{{ a.id }}</td>
+                <td>{{ a.appointment_date.strftime('%Y-%m-%d %H:%M') if a.appointment_date else '—' }}</td>
+                <td>{{ a.patient.name if a.patient else '—' }}</td>
+                <td>{{ a.hospital.name if a.hospital else '—' }}</td>
+                <td><span class="badge badge-status">{{ a.status|format_status }}</span></td>
+                <td>
+                    {% if a.status not in ['completed', 'cancelled'] %}
+                    <form method="post" action="{{ url_for('staff.appointment_update_status', id=a.id) }}" class="form-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+                        <select name="status" class="form-select-inline">
+                            {% for s in statuses %}
+                            <option value="{{ s }}" {{ 'selected' if a.status == s else '' }}>{{ s|format_status }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                    </form>
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+                <td>{{ (a.notes[:30] + '...') if a.notes and a.notes|length > 30 else (a.notes or '—') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-muted">No appointments found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p><a href="{{ url_for('staff.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a></p>
+{% endblock %}

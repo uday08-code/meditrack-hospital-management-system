@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if record else 'Create' }} Health Record - Staff - Hospital Management{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if record else 'Create' }} Health Record</h1>
+<p class="muted">{{ 'Update' if record else 'Add' }} diagnosis notes, prescription details, and visit date for a patient.</p>
+
+{% if not assigned_patients %}
+<p class="text-muted">No assigned patients. Patients appear when they have appointments with you.</p>
+<p><a href="{{ url_for('staff.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a></p>
+{% else %}
+
+<form method="post" action="{{ url_for('staff.record_edit', id=record.id) if record else url_for('staff.record_add') }}" enctype="multipart/form-data" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+    <div class="form-group">
+        <label for="patient_id">Patient *</label>
+        <select id="patient_id" name="patient_id" required>
+            <option value="">— Select Patient —</option>
+            {% for p in assigned_patients %}
+            <option value="{{ p.id }}" {{ 'selected' if (record and record.patient_id == p.id) or (request.form and request.form.get('patient_id') == p.id|string) else '' }}>{{ p.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="visit_date">Visit Date *</label>
+        <input type="date" id="visit_date" name="visit_date" required
+               value="{{ record.visit_date.strftime('%Y-%m-%d') if record and record.visit_date else (request.form.visit_date if request.form and request.form.get('visit_date') else '') }}">
+    </div>
+    <div class="form-group">
+        <label for="diagnosis">Diagnosis Notes</label>
+        <textarea id="diagnosis" name="diagnosis" rows="4" placeholder="Diagnosis or findings (text)">{{ record.diagnosis if record else (request.form.diagnosis if request.form and request.form.get('diagnosis') else '') }}</textarea>
+    </div>
+    <div class="form-group">
+        <label for="diagnosis_files">Diagnosis Attachments (images, PDF)</label>
+        <input type="file" id="diagnosis_files" name="diagnosis_files" accept="image/*,.pdf" multiple>
+        <p class="form-hint">Upload images (JPG, PNG, GIF) or PDF files for diagnosis notes. Max 10MB per file.{% if record %} Existing attachments are kept; add more if needed.{% endif %}</p>
+    </div>
+    <div class="form-group">
+        <label for="prescription">Prescription Details</label>
+        <textarea id="prescription" name="prescription" rows="4" placeholder="Prescription or medications">{{ record.prescription if record else (request.form.prescription if request.form and request.form.get('prescription') else '') }}</textarea>
+    </div>
+    <div class="form-group">
+        <label for="notes">Additional Notes</label>
+        <textarea id="notes" name="notes" rows="3" placeholder="Optional notes">{{ record.notes if record else (request.form.notes if request.form and request.form.get('notes') else '') }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ 'Update' if record else 'Create' }} Health Record</button>
+    <a href="{{ url_for('staff.record_view', id=record.id) if record else url_for('staff.records') }}" class="btn btn-secondary">Cancel</a>
+</form>
+
+{% endif %}
+{% endblock %}

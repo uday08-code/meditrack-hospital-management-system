@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ hospital.name }} - Admin - Hospital Management{% endblock %}
+{% block content %}
+<h1>{{ hospital.name }}</h1>
+<p class="muted">Hospital details</p>
+
+<dl class="detail-list">
+    <dt>ID</dt>
+    <dd>{{ hospital.id }}</dd>
+    <dt>Name</dt>
+    <dd>{{ hospital.name }}</dd>
+    <dt>Address</dt>
+    <dd>{{ hospital.address or '—' }}</dd>
+    <dt>Phone</dt>
+    <dd>{{ hospital.phone or '—' }}</dd>
+    <dt>Active</dt>
+    <dd>{{ 'Yes' if hospital.is_active else 'No' }}</dd>
+    <dt>Created</dt>
+    <dd>{{ hospital.created_at.strftime('%Y-%m-%d %H:%M') if hospital.created_at else '—' }}</dd>
+</dl>
+
+<h2>Staff at this hospital</h2>
+{% if staff_at_hospital %}
+<ul>
+    {% for s in staff_at_hospital %}
+    <li><a href="{{ url_for('admin.staff_view', id=s.id) }}">{{ s.name }}</a> — {{ s.designation or '—' }} ({{ s.department.name if s.department else '—' }})</li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">No staff assigned to this hospital.</p>
+{% endif %}
+
+<p>
+    <a href="{{ url_for('admin.hospital_edit', id=hospital.id) }}" class="btn btn-primary">Edit Hospital</a>
+    <a href="{{ url_for('admin.hospitals_list') }}" class="btn btn-secondary">Back to Hospitals</a>
+</p>
+{% endblock %}

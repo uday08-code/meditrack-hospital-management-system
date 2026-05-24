@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if staff else 'Add' }} Staff - Admin - Hospital Management{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if staff else 'Add' }} Staff</h1>
+<p class="muted">Staff is a type of user. Add or edit with email, password, staff type, and department. All staff are linked to the single hospital automatically.</p>
+
+<form method="post" action="{{ url_for('admin.staff_edit', id=staff.id) if staff else url_for('admin.staff_add') }}" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+    <div class="form-group">
+        <label for="email">Email *</label>
+        {% if staff and staff.user %}
+        <input type="email" id="email" name="email" required readonly
+               value="{{ staff.user.email }}"
+               placeholder="staff@example.com">
+        <p class="form-hint">Email is view only and cannot be changed.</p>
+        {% elif staff and not staff.user %}
+        <input type="text" readonly value="— No user linked —">
+        <p class="form-hint">This staff has no linked user account and cannot log in.</p>
+        {% else %}
+        <input type="email" id="email" name="email" required
+               value="{{ request.form.email or '' }}"
+               placeholder="staff@example.com">
+        {% endif %}
+    </div>
+    {% if not staff %}
+    <div class="form-group">
+        <label for="password">Password *</label>
+        <input type="password" id="password" name="password" required minlength="6"
+               placeholder="At least 6 characters">
+    </div>
+    <div class="form-group">
+        <label for="confirm_password">Confirm Password *</label>
+        <input type="password" id="confirm_password" name="confirm_password" required minlength="6"
+               placeholder="Confirm password">
+    </div>
+    {% endif %}
+    <div class="form-group">
+        <label for="name">Name *</label>
+        <input type="text" id="name" name="name" required maxlength="120"
+               value="{{ staff.name if staff else (request.form.name or '') }}"
+               placeholder="Staff full name">
+    </div>
+    <div class="form-group">
+        <label for="designation">Designation</label>
+        <input type="text" id="designation" name="designation" maxlength="100"
+               value="{{ staff.designation if staff else (request.form.designation or '') }}"
+               placeholder="e.g. Cardiologist, Senior Nurse">
+    </div>
+    <div class="form-group">
+        <label for="staff_type">Staff Type *</label>
+        <select id="staff_type" name="staff_type" required>
+            <option value="">— Select —</option>
+            {% for value, label in staff_types %}
+            <option value="{{ value }}" {{ 'selected' if (staff and staff.staff_type == value) or (request.form and request.form.get('staff_type') == value) else '' }}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="department_id">Department</label>
+        <select id="department_id" name="department_id">
+            <option value="">— None —</option>
+            {% for d in departments %}
+            <option value="{{ d.id }}" {{ 'selected' if (staff and staff.department_id == d.id) or (request.form and request.form.get('department_id') == d.id|string) else '' }}>{{ d.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>
+            <input type="checkbox" name="is_active" {{ 'checked' if (staff and staff.is_active) or (not staff) else '' }}> Active
+        </label>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ 'Update' if staff else 'Add' }} Staff</button>
+    <a href="{{ url_for('admin.staff_view', id=staff.id) if staff else url_for('admin.staff_list') }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

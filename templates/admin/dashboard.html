@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Hospital Management{% endblock %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+<p class="muted">Overview of the hospital management system.</p>
+
+<div class="dashboard-cards">
+    <a href="{{ url_for('admin.users') }}" class="card card-link">
+        <span class="card-value">{{ user_count }}</span>
+        <span class="card-label">Users</span>
+    </a>
+    <a href="{{ url_for('admin.staff_list') }}" class="card card-link">
+        <span class="card-value">{{ staff_count }}</span>
+        <span class="card-label">Staff</span>
+    </a>
+    <a href="{{ url_for('admin.patients') }}" class="card card-link">
+        <span class="card-value">{{ patient_count }}</span>
+        <span class="card-label">Patients</span>
+    </a>
+    <a href="{{ url_for('admin.departments_list') }}" class="card card-link">
+        <span class="card-value">{{ department_count }}</span>
+        <span class="card-label">Departments</span>
+    </a>
+    <a href="{{ url_for('admin.hospitals_list') }}" class="card card-link">
+        <span class="card-value">{{ hospital_count }}</span>
+        <span class="card-label">Hospital</span>
+    </a>
+</div>
+
+<ul class="admin-quick-links">
+    <li><a href="{{ url_for('admin.users') }}">View all users</a></li>
+    <li><a href="{{ url_for('admin.departments_list') }}">View departments</a></li>
+    <li><a href="{{ url_for('admin.staff_list') }}">View hospital staff list</a></li>
+    <li><a href="{{ url_for('admin.hospitals_list') }}">View hospital</a></li>
+    <li><a href="{{ url_for('admin.patients') }}">View patient list</a></li>
+</ul>
+{% endblock %}

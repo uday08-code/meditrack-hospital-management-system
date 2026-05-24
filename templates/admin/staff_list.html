@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Hospital Staff - Admin - Hospital Management{% endblock %}
+{% block content %}
+<h1>Hospital Staff List</h1>
+<p class="muted">All staff records with department and hospital assignment. Add, edit, or activate/deactivate staff.</p>
+
+<p><a href="{{ url_for('admin.staff_add') }}" class="btn btn-primary">Add Staff</a></p>
+
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Designation</th>
+                <th>Type</th>
+                <th>Department</th>
+                <th>Hospital</th>
+                <th>Active</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in staff_list %}
+            <tr>
+                <td>{{ s.id }}</td>
+                <td><a href="{{ url_for('admin.staff_view', id=s.id) }}">{{ s.name }}</a></td>
+                <td>{{ s.user.email if s.user else '—' }}</td>
+                <td>{{ s.designation or '—' }}</td>
+                <td>{{ s.staff_type_display }}</td>
+                <td>{{ s.department.name if s.department else '—' }}</td>
+                <td>{{ s.hospital.name if s.hospital else '—' }}</td>
+                <td>{{ 'Yes' if s.is_active else 'No' }}</td>
+                <td>{{ s.created_at.strftime('%Y-%m-%d %H:%M') if s.created_at else '—' }}</td>
+                <td>
+                    <a href="{{ url_for('admin.staff_view', id=s.id) }}">View</a> |
+                    <a href="{{ url_for('admin.staff_edit', id=s.id) }}">Edit</a> |
+                    <form method="post" action="{{ url_for('admin.staff_toggle_active', id=s.id) }}" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+                        <button type="submit" class="btn-link">{{ 'Deactivate' if s.is_active else 'Activate' }}</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="10" class="text-muted">No staff found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p><a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a></p>
+{% endblock %}

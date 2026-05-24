@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Departments - Admin - Hospital Management{% endblock %}
+{% block content %}
+<h1>Departments</h1>
+<p class="muted">All departments. Add, edit, or view details.</p>
+
+<p><a href="{{ url_for('admin.department_add') }}" class="btn btn-primary">Add Department</a></p>
+
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Active</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in departments %}
+            <tr>
+                <td>{{ d.id }}</td>
+                <td><a href="{{ url_for('admin.department_view', id=d.id) }}">{{ d.name }}</a></td>
+                <td>{{ (d.description[:50] + '...') if d.description and d.description|length > 50 else (d.description or '—') }}</td>
+                <td>{{ 'Yes' if d.is_active else 'No' }}</td>
+                <td>{{ d.created_at.strftime('%Y-%m-%d %H:%M') if d.created_at else '—' }}</td>
+                <td>
+                    <a href="{{ url_for('admin.department_view', id=d.id) }}">View</a> |
+                    <a href="{{ url_for('admin.department_edit', id=d.id) }}">Edit</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-muted">No departments found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p><a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a></p>
+{% endblock %}

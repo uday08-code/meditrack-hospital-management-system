@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard - Hospital Management{% endblock %}
+{% block content %}
+<h1>Staff Dashboard</h1>
+<p class="muted">Welcome{% if staff %} {{ staff.name }}{% endif %}.</p>
+
+{% if not staff %}
+<p class="text-muted">Contact an administrator to link your account to a staff profile.</p>
+{% else %}
+
+<div class="dashboard-cards">
+    <a href="{{ url_for('staff.hospital') }}" class="card card-link">
+        <span class="card-value">{{ hospital.name if hospital else '—' }}</span>
+        <span class="card-label">Assigned Hospital</span>
+    </a>
+    <a href="{{ url_for('staff.patients') }}" class="card card-link">
+        <span class="card-value">{{ patient_count }}</span>
+        <span class="card-label">Patients</span>
+    </a>
+    <a href="{{ url_for('staff.appointments') }}" class="card card-link">
+        <span class="card-value">{{ appointments|length }}</span>
+        <span class="card-label">Recent Appointments</span>
+    </a>
+</div>
+
+<ul class="admin-quick-links">
+    <li><a href="{{ url_for('staff.hospital') }}">View assigned hospital</a></li>
+    <li><a href="{{ url_for('staff.patients') }}">View patient list</a></li>
+    <li><a href="{{ url_for('staff.appointments') }}">View appointments</a></li>
+    <li><a href="{{ url_for('staff.records') }}">View health records</a></li>
+</ul>
+
+{% if appointments %}
+<h2>Recent Appointments</h2>
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date & Time</th>
+                <th>Patient</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in appointments %}
+            <tr>
+                <td>{{ a.appointment_date.strftime('%Y-%m-%d %H:%M') if a.appointment_date else '—' }}</td>
+                <td>{{ a.patient.name if a.patient else '—' }}</td>
+                <td><span class="badge badge-status">{{ a.status|format_status }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}

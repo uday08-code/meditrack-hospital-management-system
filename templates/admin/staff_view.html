@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ staff.name }} - Admin - Hospital Management{% endblock %}
+{% block content %}
+<h1>{{ staff.name }}</h1>
+<p class="muted">Staff details</p>
+
+<dl class="detail-list">
+    <dt>ID</dt>
+    <dd>{{ staff.id }}</dd>
+    <dt>Name</dt>
+    <dd>{{ staff.name }}</dd>
+    <dt>Designation</dt>
+    <dd>{{ staff.designation or '—' }}</dd>
+    <dt>Type</dt>
+    <dd>{{ staff.staff_type_display }}</dd>
+    <dt>Department</dt>
+    <dd>{{ staff.department.name if staff.department else '—' }}</dd>
+    <dt>Hospital</dt>
+    <dd>{{ staff.hospital.name if staff.hospital else '—' }}</dd>
+    <dt>Linked User</dt>
+    <dd>{{ staff.user.email if staff.user else '—' }}</dd>
+    <dt>Active</dt>
+    <dd>{{ 'Yes' if staff.is_active else 'No' }}</dd>
+    <dt>Created</dt>
+    <dd>{{ staff.created_at.strftime('%Y-%m-%d %H:%M') if staff.created_at else '—' }}</dd>
+</dl>
+
+<form method="post" action="{{ url_for('admin.staff_toggle_active', id=staff.id) }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+    <p>
+        <a href="{{ url_for('admin.staff_edit', id=staff.id) }}" class="btn btn-primary">Edit Staff</a>
+        <button type="submit" class="btn btn-{{ 'secondary' if staff.is_active else 'primary' }}">
+            {{ 'Deactivate' if staff.is_active else 'Activate' }}
+        </button>
+        <a href="{{ url_for('admin.staff_list') }}" class="btn btn-secondary">Back to Staff List</a>
+    </p>
+</form>
+{% endblock %}

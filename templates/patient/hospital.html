@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Hospital Information - Hospital Management{% endblock %}
+{% block content %}
+<h1>Hospital Information</h1>
+<p class="muted">Hospital details.</p>
+
+<dl class="detail-list">
+    <dt>Name</dt>
+    <dd>{{ hospital.name }}</dd>
+    <dt>Address</dt>
+    <dd>{{ hospital.address or '—' }}</dd>
+    <dt>Phone</dt>
+    <dd>{{ hospital.phone or '—' }}</dd>
+    <dt>Active</dt>
+    <dd>{{ 'Yes' if hospital.is_active else 'No' }}</dd>
+</dl>
+
+<p><a href="{{ url_for('patient.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a></p>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Edit Appointment - Hospital Management{% endblock %}
+{% block content %}
+<h1>Edit Appointment</h1>
+<p class="muted">Change date, time, and staff. Status can only be set to Cancelled (when appointment is not completed).</p>
+
+{% if not can_edit %}
+<div class="alert alert-warning">This appointment cannot be edited (completed appointments are read-only).</div>
+<p><a href="{{ back_url }}" class="btn btn-secondary">Back</a></p>
+{% else %}
+<form method="post" action="{{ form_action }}" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+    <div class="form-group">
+        <label for="department_id">Filter by Department (optional)</label>
+        <select id="department_id" name="department_id">
+            <option value="">— All Departments —</option>
+            {% for d in departments %}
+            <option value="{{ d.id }}">{{ d.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="staff_id">Select Doctor/Staff *</label>
+        <select id="staff_id" name="staff_id" required>
+            <option value="">— Select Doctor or Staff —</option>
+            {% for s in staff_list %}
+            <option value="{{ s.id }}" data-department="{{ s.department_id or '' }}" {{ 'selected' if appointment.staff_id == s.id else '' }}>
+                {{ s.name }}{% if s.department %} ({{ s.department.name }}){% endif %} — {{ s.staff_type_display }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="appointment_datetime">Date & Time *</label>
+        <input type="datetime-local" id="appointment_datetime" name="appointment_datetime" required
+               min="{{ now.strftime('%Y-%m-%d') }}T00:00"
+               value="{{ appointment.appointment_date.strftime('%Y-%m-%dT%H:%M') if appointment.appointment_date else '' }}">
+    </div>
+    <div class="form-group">
+        <label for="notes">Notes (optional)</label>
+        <textarea id="notes" name="notes" rows="3">{{ appointment.notes or '' }}</textarea>
+    </div>
+    {% if can_cancel %}
+    <div class="form-group">
+        <label class="checkbox-label">
+            <input type="checkbox" name="cancel_appointment" value="1" {{ 'checked' if appointment.status == 'cancelled' else '' }}>
+            Cancel this appointment
+        </label>
+    </div>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a href="{{ back_url }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if can_edit %}
+<script>
+document.getElementById('department_id').addEventListener('change', function() {
+    var deptId = this.value;
+    var options = document.querySelectorAll('#staff_id option[data-department]');
+    options.forEach(function(opt) {
+        if (opt.value === '') { opt.style.display = ''; return; }
+        if (!deptId || opt.getAttribute('data-department') === deptId) {
+            opt.style.display = '';
+        } else {
+            opt.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

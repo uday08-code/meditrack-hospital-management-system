@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Assigned Doctor/Staff - Hospital Management{% endblock %}
+{% block content %}
+<h1>Assigned Doctor / Staff</h1>
+<p class="muted">Doctors and staff you have appointments with.</p>
+
+{% if staff_list %}
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Designation</th>
+                <th>Type</th>
+                <th>Department</th>
+                <th>Hospital</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in staff_list %}
+            <tr>
+                <td>{{ s.name }}</td>
+                <td>{{ s.designation or '—' }}</td>
+                <td>{{ s.staff_type_display }}</td>
+                <td>{{ s.department.name if s.department else '—' }}</td>
+                <td>{{ s.hospital.name if s.hospital else '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">No assigned doctor or staff yet. Staff appear here when you have appointments with them.</p>
+{% endif %}
+
+<p><a href="{{ url_for('patient.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a></p>
+{% endblock %}

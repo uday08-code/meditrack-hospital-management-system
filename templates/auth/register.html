@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Register - Hospital Management{% endblock %}
+{% block content %}
+<div class="auth-form-wrapper">
+    <h1>Register</h1>
+    <form method="post" action="{{ url_for('auth.register') }}" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required
+                   value="{{ request.form.email or '' }}" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required minlength="6"
+                   placeholder="At least 6 characters">
+        </div>
+        <div class="form-group">
+            <label for="name">Full name</label>
+            <input type="text" id="name" name="name" required value="{{ request.form.name or '' }}" placeholder="Your name">
+        </div>
+        <p class="form-hint">Registration creates a patient account only. Staff and admin accounts are created by administrators.</p>
+        <button type="submit" class="btn btn-primary">Register</button>
+    </form>
+    <p class="auth-link">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div>
+{% endblock %}

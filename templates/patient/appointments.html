@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}My Appointments - Hospital Management{% endblock %}
+{% block content %}
+<h1>{% if upcoming_filter %}Upcoming Appointments{% else %}Appointment History{% endif %}</h1>
+<p class="muted">{% if upcoming_filter %}Your upcoming scheduled appointments.{% else %}Your appointments. Filter by status or view upcoming.{% endif %}</p>
+
+<p>
+    <a href="{{ url_for('patient.appointment_add') }}" class="btn btn-primary">Book New Appointment</a>
+    <a href="{{ url_for('patient.appointments', upcoming=1) }}" class="btn btn-secondary {{ 'active' if upcoming_filter else '' }}">Upcoming</a>
+    <a href="{{ url_for('patient.appointments') }}" class="btn btn-secondary {{ 'active' if not status_filter and not upcoming_filter else '' }}">All</a>
+    {% for s in statuses %}
+    <a href="{{ url_for('patient.appointments', status=s) }}" class="btn btn-secondary {{ 'active' if status_filter == s else '' }}">{{ s|format_status }}</a>
+    {% endfor %}
+</p>
+
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date & Time</th>
+                <th>Doctor/Staff</th>
+                <th>Department</th>
+                <th>Hospital</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in appointments_list %}
+            <tr>
+                <td>{{ a.appointment_date.strftime('%Y-%m-%d %H:%M') if a.appointment_date else '—' }}</td>
+                <td>{{ a.staff.name if a.staff else '—' }}</td>
+                <td>{{ a.staff.department.name if (a.staff and a.staff.department) else '—' }}</td>
+                <td>{{ a.hospital.name if a.hospital else '—' }}</td>
+                <td><span class="badge badge-status">{{ a.status|format_status }}</span></td>
+                <td>{{ (a.notes[:30] + '...') if a.notes and a.notes|length > 30 else (a.notes or '—') }}</td>
+                <td>
+                    {% if a.status != 'completed' %}
+                    <a href="{{ url_for('patient.appointment_edit', id=a.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-muted">No appointments found. <a href="{{ url_for('patient.appointment_add') }}">Book one</a>.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p><a href="{{ url_for('patient.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a></p>
+{% endblock %}

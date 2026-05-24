@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Patient List - Admin - Hospital Management{% endblock %}
+{% block content %}
+<h1>Patient List</h1>
+<p class="muted">All registered patients.</p>
+
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Date of birth</th>
+                <th>Address</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in patients_list %}
+            <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.name }}</td>
+                <td>{{ p.user.email if p.user else '—' }}</td>
+                <td>{{ p.phone or '—' }}</td>
+                <td>{{ p.date_of_birth.strftime('%Y-%m-%d') if p.date_of_birth else '—' }}</td>
+                <td>{{ (p.address[:50] + '…') if p.address and p.address|length > 50 else (p.address or '—') }}</td>
+                <td>{{ p.created_at.strftime('%Y-%m-%d %H:%M') if p.created_at else '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-muted">No patients found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p><a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a></p>
+{% endblock %}

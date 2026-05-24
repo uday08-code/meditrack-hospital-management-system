@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if hospital else 'Add' }} Hospital - Admin - Hospital Management{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if hospital else 'Add' }} Hospital</h1>
+
+<form method="post" action="{{ url_for('admin.hospital_edit', id=hospital.id) if hospital else url_for('admin.hospital_add') }}" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+    <div class="form-group">
+        <label for="name">Name *</label>
+        <input type="text" id="name" name="name" required maxlength="200"
+               value="{{ hospital.name if hospital else (request.form.name or '') }}"
+               placeholder="Hospital name">
+    </div>
+    <div class="form-group">
+        <label for="address">Address</label>
+        <input type="text" id="address" name="address" maxlength="500"
+               value="{{ hospital.address if hospital else (request.form.address or '') }}"
+               placeholder="Full address">
+    </div>
+    <div class="form-group">
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone" maxlength="20"
+               value="{{ hospital.phone if hospital else (request.form.phone or '') }}"
+               placeholder="Contact phone">
+    </div>
+    {% if hospital %}
+    <div class="form-group">
+        <label>
+            <input type="checkbox" name="is_active" {{ 'checked' if hospital.is_active else '' }}> Active
+        </label>
+    </div>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">{{ 'Update' if hospital else 'Add' }} Hospital</button>
+    <a href="{{ url_for('admin.hospital_view', id=hospital.id) if hospital else url_for('admin.hospitals_list') }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Health Record - Hospital Management{% endblock %}
+{% block content %}
+<h1>Health Record</h1>
+<p class="muted">Record details</p>
+
+<dl class="detail-list">
+    <dt>Visit Date</dt>
+    <dd>{{ record.visit_date.strftime('%Y-%m-%d') if record.visit_date else '—' }}</dd>
+    <dt>Doctor/Staff</dt>
+    <dd>{{ record.staff.name if record.staff else '—' }}</dd>
+    <dt>Diagnosis</dt>
+    <dd>{{ record.diagnosis or '—' }}</dd>
+    <dt>Prescription</dt>
+    <dd>{{ record.prescription or '—' }}</dd>
+    <dt>Notes</dt>
+    <dd>{{ record.notes or '—' }}</dd>
+    <dt>Created</dt>
+    <dd>{{ record.created_at.strftime('%Y-%m-%d %H:%M') if record.created_at else '—' }}</dd>
+</dl>
+
+{% if record.attachments and record.attachments.count() > 0 %}
+<h2>Diagnosis Attachments</h2>
+<div class="attachment-list">
+    {% for att in record.attachments %}
+    <div class="attachment-item">
+        {% if att.content_type and att.content_type.startswith('image/') %}
+        <a href="{{ url_for('patient.attachment_preview', id=att.id) }}" target="_blank" class="attachment-preview-link">
+            <img src="{{ url_for('patient.attachment_preview', id=att.id) }}" alt="{{ att.original_filename }}" class="attachment-preview-img">
+            <span>{{ att.original_filename }}</span>
+        </a>
+        {% else %}
+        <a href="{{ url_for('patient.attachment_preview', id=att.id) }}" target="_blank" class="btn btn-secondary btn-sm">{{ att.original_filename }} (Preview)</a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<p><a href="{{ url_for('patient.records') }}" class="btn btn-secondary">Back to My Records</a></p>
+{% endblock %}

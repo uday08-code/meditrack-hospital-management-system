@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Patients - Staff - Hospital Management{% endblock %}
+{% block content %}
+<h1>Patient List</h1>
+<p class="muted">Patients with appointments assigned to you.</p>
+
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Date of Birth</th>
+                <th>Address</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in patients_list %}
+            <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.name }}</td>
+                <td>{{ p.phone or '—' }}</td>
+                <td>{{ p.date_of_birth.strftime('%Y-%m-%d') if p.date_of_birth else '—' }}</td>
+                <td>{{ (p.address[:50] + '...') if p.address and p.address|length > 50 else (p.address or '—') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-muted">No patients found. Patients appear here when they have appointments with you.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p><a href="{{ url_for('staff.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a></p>
+{% endblock %}

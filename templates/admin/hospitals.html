@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Hospital - Admin - Hospital Management{% endblock %}
+{% block content %}
+<h1>Hospital</h1>
+<p class="muted">Hospital record</p>
+
+{% if hospitals|length < 1 %}
+<p><a href="{{ url_for('admin.hospital_add') }}" class="btn btn-primary">Add Hospital</a></p>
+{% endif %}
+
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Address</th>
+                <th>Phone</th>
+                <th>Active</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for h in hospitals %}
+            <tr>
+                <td><a href="{{ url_for('admin.hospital_view', id=h.id) }}">{{ h.name }}</a></td>
+                <td>{{ h.address or '—' }}</td>
+                <td>{{ h.phone or '—' }}</td>
+                <td>{{ 'Yes' if h.is_active else 'No' }}</td>
+                <td>{{ h.created_at.strftime('%Y-%m-%d %H:%M') if h.created_at else '—' }}</td>
+                <td>
+                    <a href="{{ url_for('admin.hospital_view', id=h.id) }}">View</a> |
+                    <a href="{{ url_for('admin.hospital_edit', id=h.id) }}">Edit</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-muted">No hospital found. Add one to get started.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p><a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a></p>
+{% endblock %}
